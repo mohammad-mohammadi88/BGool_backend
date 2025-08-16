@@ -1,0 +1,7 @@
+-- AlterTable
+ALTER TABLE "public"."User" ALTER COLUMN "Coin" SET DEFAULT 0,
+ALTER COLUMN "Icon" SET DEFAULT 'football',
+ALTER COLUMN "TournamentCount" SET DEFAULT 0,
+ALTER COLUMN "FirstSpaceCount" SET DEFAULT 0,
+ALTER COLUMN "SecondSpaceCount" SET DEFAULT 0,
+ALTER COLUMN "ThirdSpaceCount" SET DEFAULT 0;
