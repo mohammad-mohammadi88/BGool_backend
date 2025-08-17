@@ -18,6 +18,7 @@ export const updateUserSchema = Joi.object({
         }),
     coin: Joi.number().min(1).optional(),
     money: Joi.number().min(1).optional(),
+    distinction: Joi.number().min(0).optional(),
 });
 
 export const increaseFieldSchema = Joi.object({

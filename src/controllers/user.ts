@@ -1,51 +1,18 @@
+import { increaseFieldSchema, updateUserSchema } from "../validation/user.js";
 import type { MyRequestHandler } from "../types/requestHandler.js";
-import { auth, validation } from "../middlewares/index.js";
+import { validation } from "../middlewares/index.js";
 import formatUser from "../utils/formatUser.js";
 import { userStore } from "../db/index.js";
-import {
-    increaseFieldSchema,
-    registerSchema,
-    updateUserSchema,
-} from "../validation/user.js";
 import type {
-    AddUserData,
     FormatedUser,
     IncrementCountParams,
-    RegisterUserBody,
     UpdateUserBody,
 } from "../types/user.js";
-
-// register user
-const registerUserCTRL: MyRequestHandler<
-    null,
-    FormatedUser,
-    RegisterUserBody
-> = async (req, res) => {
-    const userId = Number(req.body.id);
-    if (isNaN(userId))
-        return res.status(400).send("Please send a number as userId");
-
-    const existingUser = await userStore.getUserWithId(userId);
-    if (existingUser) return res.status(409).send("This user already exists");
-
-    const newUser: AddUserData = {
-        id: userId,
-        name: req.body.name,
-    };
-
-    const user = await userStore.addUser(newUser);
-    if (typeof user === "string") return res.status(500).send(user);
-    res.status(201).json(formatUser(user));
-};
-export const registerUserHandler: any[] = [
-    validation(registerSchema),
-    registerUserCTRL,
-];
+import { updateDistinctionSchema } from "../validation/tournament.js";
 
 // get User Info
-const getUserCTRL: MyRequestHandler = (req, res) =>
+export const getUserHandler: MyRequestHandler = (req, res) =>
     res.status(200).json(req.user);
-export const getUserHandler: any[] = [auth, getUserCTRL];
 
 // edit User Info
 const editUserCTRL: MyRequestHandler<
@@ -56,12 +23,15 @@ const editUserCTRL: MyRequestHandler<
     const id = req.user.id;
     if (!req.body || Object.keys(req.body).length === 0)
         return res.status(400).send("please send fields to update");
+    if (req.body.money && req.body?.money < 0)
+        return res
+            .status(400)
+            .send("you cannot update money to an negative value");
     const user = await userStore.editUser(id, req.body);
     if (typeof user === "string") return res.status(500).send(user);
     res.status(200).json(formatUser(user));
 };
 export const editUserHandler: any[] = [
-    auth,
     validation(updateUserSchema),
     editUserCTRL,
 ];
@@ -79,7 +49,19 @@ const increaseFieldsCTRL: MyRequestHandler<
     res.status(200).json(formatUser(user));
 };
 export const increaseFieldsHandler: any[] = [
-    auth,
     validation(increaseFieldSchema),
     increaseFieldsCTRL,
+];
+
+// update tournament desination
+const updateDistinctionCTRL: MyRequestHandler = async (req, res) => {
+    const id = req.user.id;
+    const distinction = Number(req.body.distinction);
+    const user = await userStore.editUser(id, { distinction });
+    if (typeof user === "string") return res.status(500).send(user);
+    res.status(200).json(user);
+};
+export const updateDistinctionHandler: any[] = [
+    validation(updateDistinctionSchema),
+    updateDistinctionCTRL,
 ];

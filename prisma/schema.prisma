@@ -8,16 +8,19 @@ datasource db {
 }
 
 model User {
-  id               Int    @unique
+  id               Int         @unique
   name             String
-  coin             Int    @default(0)
-  icon             String @default("football")
-  tournamentCount  Int    @default(0)
-  firstSpaceCount  Int    @default(0)
-  secondSpaceCount Int    @default(0)
-  thirdSpaceCount  Int    @default(0)
-  money            Int    @default(0)
+  coin             Int         @default(0)
+  icon             String      @default("football")
+  tournamentCount  Int         @default(0)
+  firstSpaceCount  Int         @default(0)
+  secondSpaceCount Int         @default(0)
+  thirdSpaceCount  Int         @default(0)
+  money            Int         @default(0)
   team             Team?
+  tournament       Tournament? @relation(fields: [tournamentId], references: [id])
+  distinction      Int         @default(0)
+  tournamentId     Int?
 }
 
 model Team {
@@ -25,4 +28,11 @@ model Team {
   userId  Int    @unique
   tactic  String
   players Int[]
+}
+
+model Tournament {
+  id      Int    @unique
+  players Int[]
+  winners User[]
+  time    String
 }

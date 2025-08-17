@@ -5,6 +5,8 @@ import type {
     EditUserData,
     IncrementCountParams,
 } from "../types/user.js";
+import { Tournament } from "./tournament.js";
+import defaults from "../config/defaults.js";
 
 class UserDB {
     getUserWithId = async (id: number) =>
@@ -47,6 +49,30 @@ class UserDB {
                     data,
                 }),
             action
+        );
+
+    resetDistinctions = async (tournament: Tournament) =>
+        await errorHandler(
+            () =>
+                prisma.user.updateMany({
+                    data: {
+                        distinction: 0,
+                    },
+                    where: {
+                        tournamentId: defaults.tournaments[tournament],
+                    },
+                }),
+            "reseting distinctions"
+        );
+    getTournametWinners = async (tournament: Tournament) =>
+        await errorHandler(
+            () =>
+                prisma.user.findMany({
+                    where: { tournamentId: defaults.tournaments[tournament] },
+                    orderBy: { distinction: "desc" },
+                    take: 5,
+                }),
+            "getting winners"
         );
 }
 export default new UserDB();
