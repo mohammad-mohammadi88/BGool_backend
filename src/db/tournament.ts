@@ -1,6 +1,6 @@
+import { errorHandler, toDay } from "../utils/index.js";
 import defaults from "../config/defaults.js";
-import errorHandler from "../utils/errorHandler.js";
-import prisma, { Prisma, User } from "./prisma.js";
+import prisma from "./prisma.js";
 
 const tournaments = defaults.tournaments;
 export type Tournament = keyof typeof tournaments;
@@ -26,6 +26,8 @@ class TournamentDB {
                     where: { id: tournaments[tournament] },
                     data: {
                         players: [],
+                        // @ts-ignore
+                        endTime: null,
                     },
                 }),
             "reseting tournament"
@@ -57,6 +59,7 @@ class TournamentDB {
                 }),
             "getting winners"
         );
+
     getTournament = async (tournament: Tournament) =>
         await errorHandler(
             () =>
@@ -64,6 +67,32 @@ class TournamentDB {
                     where: { id: tournaments[tournament] },
                 }),
             "getting tournament"
+        );
+
+    startTournament = async (tournament: Tournament) =>
+        await errorHandler(
+            () =>
+                prisma.tournament.update({
+                    where: { id: defaults.tournaments[tournament] },
+                    data: {
+                        endTime: new Date(
+                            Date.now() + toDay(Number(tournament.split("-")[0]))
+                        ),
+                    },
+                }),
+            "starting tournament"
+        );
+
+    findEndedTournaments = async () =>
+        await errorHandler(
+            () =>
+                prisma.tournament.findMany({
+                    where: {
+                        // @ts-ignore
+                        endTime: { not: null, lte: new Date() },
+                    },
+                }),
+            "finding ended tournaments"
         );
 }
 

@@ -6,9 +6,9 @@ const increaseFields = [
 ] as const;
 
 const tournaments = {
-    "3day": 0,
-    "1week": 1,
-    "2week": 2,
+    "3-day": 0,
+    "7-day": 1,
+    "14-day": 2,
 };
 
 const defaults = {

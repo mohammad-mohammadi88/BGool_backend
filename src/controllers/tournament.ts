@@ -27,8 +27,12 @@ export const addToTournamentHandler: MyRequestHandler<
     if (typeof prevTournament === "string")
         return res.status(500).send(prevTournament);
 
+    if (prevTournament[0].players.length === 0)
+        await tournamentStore.startTournament(tournamentName);
+
     if (prevTournament[0].players.includes(id))
         return res.status(400).send("You are already in tournament");
+
     const tournament = await tournamentStore.addToTournament(
         tournamentName,
         id
