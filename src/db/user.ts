@@ -64,6 +64,7 @@ class UserDB {
                 }),
             "reseting distinctions"
         );
+
     getTournametWinners = async (tournament: Tournament) =>
         await errorHandler(
             () =>
@@ -73,6 +74,20 @@ class UserDB {
                     take: 5,
                 }),
             "getting winners"
+        );
+
+    resetTournamentId = async (tournament: Tournament) =>
+        await errorHandler(
+            () =>
+                prisma.user.updateMany({
+                    data: {
+                        tournamentId: null,
+                    },
+                    where: {
+                        tournamentId: defaults.tournaments[tournament],
+                    },
+                }),
+            "reseting tournament ids"
         );
 }
 export default new UserDB();

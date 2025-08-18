@@ -1,4 +1,17 @@
-export default {
+const increaseFields = [
+    "tournamentCount",
+    "firstSpaceCount",
+    "secondSpaceCount",
+    "thirdSpaceCount",
+] as const;
+
+const tournaments = {
+    "3day": 0,
+    "1week": 1,
+    "2week": 2,
+};
+
+const defaults = {
     jwtSecret: process.env.JWT_PRIVATE!,
     port: Number(process.env.PORT ?? 1000),
     userIcons: {
@@ -6,16 +19,8 @@ export default {
             "https://png.pngtree.com/png-clipart/20190705/original/pngtree-vector-football-icon-png-image_4184065.jpg",
         user: "https://png.pngtree.com/png-clipart/20240107/original/pngtree-user-icon-in-hand-drawn-style-vector-png-image_14047064.png",
     },
-    increaseFields: [
-        "tournamentCount",
-        "firstSpaceCount",
-        "secondSpaceCount",
-        "thirdSpaceCount",
-    ] as const,
+    increaseFields,
     botToken: process.env.BOT_TOKEN!,
-    tournaments: {
-        "3day": 0,
-        "1week": 1,
-        "2week": 2,
-    },
+    tournaments,
 };
+export default defaults;

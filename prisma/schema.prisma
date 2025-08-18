@@ -31,8 +31,12 @@ model Team {
 }
 
 model Tournament {
-  id      Int    @unique
-  players Int[]
-  winners User[]
-  time    String
+  id               Int    @unique
+  players          Int[]
+  winners          User[]
+  time             String
+  entryPrice       Int    @default(0)
+  firstSpacePrice  Int    @default(0)
+  secondSpacePrice Int    @default(0)
+  thirdSpacePrice  Int    @default(0)
 }

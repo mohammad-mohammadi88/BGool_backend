@@ -1,9 +1,7 @@
-import { tournamentSchema } from "../validation/tournament.js";
 import type { MyRequestHandler } from "../types/requestHandler.js";
 import { tournamentStore, userStore } from "../db/index.js";
-import validation from "../middlewares/validation.js";
+import { defaults, tournamentInfo } from "../config/index.js";
 import type { Tournament } from "../db/tournament.js";
-import defaults from "../config/defaults.js";
 
 interface RequestBody {
     tournament: Tournament;
@@ -16,6 +14,15 @@ export const addToTournamentHandler: MyRequestHandler<
 > = async (req, res) => {
     const id = req.user.id;
     const tournamentName: Tournament = req.body.tournament;
+    const tournamentEntryPrice =
+        tournamentInfo.spacingMoney[tournamentName].entryPrice;
+    if (req.user.money < tournamentEntryPrice)
+        return res
+            .status(400)
+            .send(
+                "This tournament is more expensive than your money. Please charge your wallet!"
+            );
+
     const tournament = await tournamentStore.addToTournament(
         tournamentName,
         id
@@ -24,9 +31,13 @@ export const addToTournamentHandler: MyRequestHandler<
 
     const tournament1 = await userStore.editUser(id, {
         tournamentId: defaults.tournaments[tournamentName],
+        money: { decrement: tournamentEntryPrice },
     });
     if (typeof tournament1 === "string")
         return res.status(500).send(tournament1);
+
+    const increment = await userStore.incrementCount(id, "tournamentCount");
+    if (typeof increment === "string") return res.status(500).send(increment);
 
     res.status(201).send(`you are now on ${tournamentName} tournament`);
 };

@@ -1,6 +1,6 @@
 import defaults from "../config/defaults.js";
 import errorHandler from "../utils/errorHandler.js";
-import prisma, { User } from "./prisma.js";
+import prisma, { Prisma, User } from "./prisma.js";
 
 const tournaments = defaults.tournaments;
 export type Tournament = keyof typeof tournaments;
@@ -31,16 +31,14 @@ class TournamentDB {
             "reseting tournament"
         );
 
-    addWinners = async (tournament: Tournament, winners: User[]) =>
+    addWinners = async (tournament: Tournament, winners: { id: number }[]) =>
         await errorHandler(
             () =>
                 prisma.tournament.update({
                     where: { id: tournaments[tournament] },
                     data: {
                         winners: {
-                            createMany: {
-                                data: winners,
-                            },
+                            connect: winners,
                         },
                     },
                 }),

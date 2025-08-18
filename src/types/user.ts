@@ -24,6 +24,7 @@ export interface UpdateUserBody {
     coin?: number;
     icon?: IconType;
     money?: number;
+    distinction?: number;
 }
 
 export type FormatedUser = Omit<User, "icon"> & {

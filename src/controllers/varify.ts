@@ -37,6 +37,6 @@ const verifyUserCTRL: MyRequestHandler<
 };
 export const verifyUserHandler: any[] = [
     validation(telegramVerifySchema),
-    // telegramVerify,
+    telegramVerify,
     verifyUserCTRL,
 ];

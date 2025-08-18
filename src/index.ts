@@ -2,24 +2,14 @@ import express from "express";
 import cors from "cors";
 import "dotenv/config";
 
-import { tournamentStore, prisma, userStore } from "./db/index.js";
-import { verifyUserHandler } from "./controllers/varify.js";
 import { teamRouter, tournamentRouter, userRouter } from "./routes/index.js";
-import { handleDays, startServer } from "./utils/index.js";
-import type { Tournament } from "./db/tournament.js";
-import defaults from "./config/defaults.js";
-import auth from "./middlewares/auth.js";
-import validation from "./middlewares/validation.js";
 import { tournamentSchema } from "./validation/tournament.js";
-
-const handleTournament = async (tournament: Tournament) => {
-    const winners = await userStore.getTournametWinners(tournament);
-    if (typeof winners !== "string") {
-        await tournamentStore.addWinners(tournament, winners);
-        await tournamentStore.resetTournament(tournament);
-        await userStore.resetDistinctions(tournament);
-    }
-};
+import { verifyUserHandler } from "./controllers/varify.js";
+import { handleDays, startServer } from "./utils/index.js";
+import handleTournament from "./utils/handleTournoment.js";
+import { auth, validation } from "./middlewares/index.js";
+import defaults from "./config/defaults.js";
+import prisma from "./db/prisma.js";
 
 const intervals: NodeJS.Timeout[] = [];
 const main = async () => {
@@ -28,7 +18,7 @@ const main = async () => {
     console.log("✅ Database connected");
 
     // reset 3days tournament
-    intervals.push(handleDays(() => handleTournament("3day"), 3));
+    intervals.push(handleDays(() => handleTournament("3day"), 15));
 
     // reset 7days tournament
     intervals.push(handleDays(() => handleTournament("1week"), 7));
