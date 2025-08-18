@@ -44,8 +44,8 @@ const handleTournament = async (tournament: Tournament) => {
         }))
     );
     await tournamentStore.resetTournament(tournament);
-    await userStore.resetTournamentId(tournament);
     await userStore.resetDistinctions(tournament);
+    await userStore.resetTournamentId(tournament);
 };
 
 export default handleTournament;

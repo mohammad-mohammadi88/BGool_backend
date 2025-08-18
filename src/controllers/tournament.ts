@@ -23,6 +23,12 @@ export const addToTournamentHandler: MyRequestHandler<
                 "This tournament is more expensive than your money. Please charge your wallet!"
             );
 
+    const prevTournament = await tournamentStore.getTournament(tournamentName);
+    if (typeof prevTournament === "string")
+        return res.status(500).send(prevTournament);
+
+    if (prevTournament[0].players.includes(id))
+        return res.status(400).send("You are already in tournament");
     const tournament = await tournamentStore.addToTournament(
         tournamentName,
         id

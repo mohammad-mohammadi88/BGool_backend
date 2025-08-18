@@ -18,7 +18,7 @@ const main = async () => {
     console.log("✅ Database connected");
 
     // reset 3days tournament
-    intervals.push(handleDays(() => handleTournament("3day"), 15));
+    intervals.push(handleDays(() => handleTournament("3day"), 3));
 
     // reset 7days tournament
     intervals.push(handleDays(() => handleTournament("1week"), 7));
