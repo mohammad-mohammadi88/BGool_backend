@@ -11,6 +11,3 @@ export const tournamentSchema = Joi.object({
             ).join(", ")}`,
         }),
 });
-export const updateDistinctionSchema = Joi.object({
-    distinction: Joi.number().required(),
-});
